@@ -199,7 +199,7 @@ export default function DataLogs() {
                     <td style={{ padding: '10px', textAlign: 'right' }}>{n(b.accounts)}</td>
                     <td style={{ padding: '10px', textAlign: 'right' }}>{n(b.pushes)}</td>
                     <td style={{ padding: '10px 16px', textAlign: 'right', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
-                      {b.lastReceived ? new Date(b.lastReceived).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : '—'}
+                      {b.lastReceived ? new Date(b.lastReceived).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : 'Awaiting first push'}
                     </td>
                   </tr>
                 );
