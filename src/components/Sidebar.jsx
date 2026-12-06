@@ -1,6 +1,6 @@
 import React from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
-import { FiHome, FiUploadCloud, FiUsers, FiLogOut, FiBox, FiBarChart2, FiDollarSign, FiGitBranch, FiMap, FiMapPin, FiLayers, FiBriefcase, FiDatabase, FiUserCheck, FiBookOpen, FiBook, FiZap } from 'react-icons/fi';
+import { FiHome, FiUploadCloud, FiUsers, FiLogOut, FiBox, FiBarChart2, FiDollarSign, FiGitBranch, FiMap, FiMapPin, FiLayers, FiBriefcase, FiDatabase, FiUserCheck, FiBookOpen, FiBook, FiZap, FiCheckSquare } from 'react-icons/fi';
 import { MANUAL_UPLOAD_ENABLED } from '../config';
 import NotificationPanel from './NotificationPanel';
 import { clearGlobalFilters } from '../utils/globalFilters';
@@ -117,6 +117,13 @@ const Sidebar = ({ isOpen, onClose, user: propUser }) => {
           <NavLink to="/accounting-tally" onClick={onClose} className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
             <FiZap className="nav-icon" />
             <span>Accounting · Tally API</span>
+          </NavLink>
+        )}
+        {/* TEMPORARY Kuber History Check (2026-12-06) — full-history re-pushes; Accounting 2 allowlist. */}
+        {canSeeAccounting2(user) && (
+          <NavLink to="/history-check" onClick={onClose} className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
+            <FiCheckSquare className="nav-icon" />
+            <span>Kuber History Check</span>
           </NavLink>
         )}
         

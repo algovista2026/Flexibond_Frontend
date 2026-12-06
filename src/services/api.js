@@ -311,4 +311,8 @@ export const getAccountingTallyOutstandings = (source, params) => api.get(`accou
 export const getAccountingTallyLedger = (source, name) => api.get(`accounting-tally/${encodeURIComponent(source)}/clients/${encodeURIComponent(name)}/ledger`);
 export const getAccountingTallyStatus = (source) => api.get(`accounting-tally/${encodeURIComponent(source)}/status`);
 
+// TEMPORARY Kuber History Check (2026-12-06) — branches' full-history re-pushes, Accounting 2 allowlist.
+export const getHistoryCheckBranches = () => api.get('history-check/branches');
+export const getHistoryCheck = (branch) => api.get(`history-check/${encodeURIComponent(branch)}`);
+
 export default api;

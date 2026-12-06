@@ -29,6 +29,7 @@ import Channel from './pages/Channel';
 import Accounting from './pages/Accounting';
 import Accounting2 from './pages/Accounting2';
 import AccountingTally from './pages/AccountingTally';
+import HistoryCheck from './pages/HistoryCheck';
 import { isAnyAdmin, isGlobalAdmin, canSeeAccounting, canSeeAccounting2, canSeeAccountingTest } from './utils/roles';
 
 // No Access Page Component
@@ -191,6 +192,8 @@ const App = () => {
           <Route path="/accounting" element={<AccountingView><Accounting /></AccountingView>} />
           <Route path="/accounting-2" element={<AccountingView allowed={canSeeAccounting2}><Accounting2 /></AccountingView>} />
           <Route path="/accounting-tally" element={<AccountingView allowed={canSeeAccountingTest}><AccountingTally /></AccountingView>} />
+          {/* TEMPORARY Kuber History Check (2026-12-06) — same allowlist as Accounting 2. */}
+          <Route path="/history-check" element={<AccountingView allowed={canSeeAccounting2}><HistoryCheck /></AccountingView>} />
           <Route path="/admin" element={<AdminPanel />} />
           <Route path="/logs" element={<LogsPanel />} />
           <Route path="/data-logs" element={<DataLogs />} />
