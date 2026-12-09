@@ -297,6 +297,12 @@ export const spChangeApply = (invoiceNo, salesperson) =>
 export const spChangeHistory = (params) => api.get('salesperson-change/history', { params });
 export const spChangeUndo = (id) => api.delete(`salesperson-change/${id}`);
 
+// Bill Cancellation (admin, 2026-12-09) — stored as an override, re-applied on every rebuild.
+export const billCancelLookup = (invoiceNo) => api.get(`bill-cancellation/invoice/${encodeURIComponent(invoiceNo)}`);
+export const billCancelApply = (invoiceNo, branch, reason) => api.post('bill-cancellation', { invoiceNo, branch, reason });
+export const billCancelHistory = (params) => api.get('bill-cancellation/history', { params });
+export const billCancelUndo = (id) => api.delete(`bill-cancellation/${id}`);
+
 // Accounting (DEMO skeleton, 2026-10-01) — mainboard / flexibond / rajesh only (server-enforced).
 export const getAccountingOutstandings = (params) => api.get('accounting/outstandings', { params });
 export const getAccountingLedger = (name, params) =>

@@ -24,6 +24,7 @@ import AdminPanel from './pages/AdminPanel';
 import LogsPanel from './pages/LogsPanel';
 import DataLogs from './pages/DataLogs';
 import SalespersonChange from './pages/SalespersonChange';
+import BillCancellation from './pages/BillCancellation';
 import Financial from './pages/Financial';
 import Channel from './pages/Channel';
 import Accounting from './pages/Accounting';
@@ -198,6 +199,7 @@ const App = () => {
           <Route path="/logs" element={<LogsPanel />} />
           <Route path="/data-logs" element={<DataLogs />} />
           <Route path="/salesperson-change" element={<SalespersonChange />} />
+          <Route path="/bill-cancellation" element={<BillCancellation />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />
