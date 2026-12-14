@@ -1,7 +1,8 @@
 // TEMPORARY "Kuber History Check" (2026-12-06). Branches are re-pushing their full history from
 // 1-Apr-2026; the dashboards still start at 1-Aug until every branch is reconciled. This page lets the
 // client check a branch's full push: month totals, bill series, every bill, skipped documents, and
-// bills of ANOTHER branch that came inside the push (e.g. Pune bills in Mumbai's push).
+// bills of ANOTHER branch that came inside the push (e.g. Pune bills in Mumbai's push), and bills sent
+// earlier but LEFT OUT of the full push (= cancelled, 2026-12-14 — see BRANCH_FULL_PUSH in ingest_build).
 // Read-only — backed by routes/historyCheck.js. Same access list as Accounting 2 · Guwahati.
 // Remove (page + route + sidebar entry) once the start date moves to 1-Apr.
 import React, { useEffect, useMemo, useState } from 'react';
@@ -25,6 +26,10 @@ const STATUS = {
   'match-other': { label: 'Same as own branch copy', color: '#16a34a' },
   'differs-other': { label: 'Differs from own branch copy', color: '#dc2626' },
   'missing-other': { label: 'Not in own branch feed', color: '#d97706' },
+  'cancel-removed': { label: 'Removed from dashboards', color: '#16a34a' },
+  'cancel-still-live': { label: 'Still on dashboard — removed at next refresh', color: '#d97706' },
+  'cancel-held': { label: 'Will stay off when branch goes live', color: '#64748b' },
+  'cancel-pending': { label: 'Not on dashboard', color: '#64748b' },
 };
 
 function Kpi({ label, value, sub }) {
@@ -144,6 +149,7 @@ export default function HistoryCheck() {
               {data.series[0] && data.series[0].missing.length === 0 ? 'is complete (no numbers missing).' : `has ${data.series[0]?.missing.length} missing number(s) — see below.`}
               {' '}{t.differs ? `${t.differs} bill(s) differ from the dashboard. ` : ''}
               {t.pending ? `${t.pending} recent bill(s) will appear on the dashboard at the next refresh. ` : ''}
+              {t.absentCancelled ? `${t.absentCancelled} bill(s) sent earlier were left out of this push and are treated as cancelled (${inr0(t.absentIncl)}, see below). ` : ''}
               {t.foreignBills ? `The push also contained ${n(t.foreignBills)} bills of another branch (${inr0(t.foreignIncl)}); ${n(t.foreignMatch)} of them are identical to that branch's own copy and are counted only once.` : ''}
             </div>
           </div>
@@ -156,6 +162,7 @@ export default function HistoryCheck() {
             <Kpi label="Before 01-08 (held)" value={n(t.held)} sub="not on dashboards yet" />
             <Kpi label="Other-branch bills" value={n(t.foreignBills)} sub={t.foreignBills ? `${n(t.foreignMatch)} identical to own copy` : ''} />
             <Kpi label="Not counted as sales" value={n(t.skippedDocs)} sub="credit/debit notes, orders" />
+            <Kpi label="Cancelled (left out of push)" value={n(t.absentCancelled)} sub={t.absentCancelled ? inr0(t.absentIncl) + ' incl. tax' : 'none'} />
           </div>
 
           {/* Months */}
@@ -282,6 +289,54 @@ export default function HistoryCheck() {
               </div>
             </div>
           )}
+
+          {/* Cancelled — sent earlier, left out of the full push */}
+          <div style={{ ...card, padding: 0, overflow: 'hidden', borderColor: data.cancelled.length ? '#dc262655' : 'var(--border-color)' }}>
+            <div style={{ padding: '14px 16px', display: 'flex', gap: 10, alignItems: 'center', borderBottom: '1px solid var(--border-color)' }}>
+              <div style={{ flex: 1 }}>
+                <h3 style={{ margin: 0, fontSize: '1rem' }}>Cancelled bills — sent earlier, left out of the full push ({n(data.cancelled.length)}{data.cancelled.length ? ` · ${inr0(t.absentIncl)}` : ''})</h3>
+                <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: 4, lineHeight: 1.5 }}>
+                  {label}'s Kuber sent these bills before, but did not include them in the full push that began {dmy(data.pushSince)}. Kuber leaves cancelled bills out of a full push,
+                  so they are treated as cancelled and kept off the dashboards. They are NOT included in the totals above.{' '}
+                  {data.cancelRuleLive
+                    ? <b>This rule is switched on for {label}.</b>
+                    : <b style={{ color: '#d97706' }}>Preview only — this rule is switched on for {label} once its full push is confirmed.</b>}
+                </div>
+                {data.cancelRefused && (
+                  <div style={{ fontSize: '0.8rem', color: '#dc2626', marginTop: 6, fontWeight: 600 }}>
+                    ⚠ {n(data.cancelRefused.absent)} bills are missing — more than the safety limit of {n(data.cancelRefused.cap)}. The push may be incomplete, so none of them have been removed. Check before going further.
+                  </div>
+                )}
+              </div>
+              {data.cancelled.length > 0 && (
+                <button onClick={() => exportXlsx(data.cancelled.map((c) => ({ 'Bill No': c.invoiceNo, Date: dmy(c.date), Type: c.type, Customer: c.customer, City: c.city, Salesperson: c.salesperson, 'Amount Excl. Tax': c.excl, 'Amount Incl. Tax': c.incl, 'Last received': dmy(c.lastReceived), Status: (STATUS[c.status] || {}).label || c.status })), 'Cancelled bills', `${label}_cancelled_bills.xlsx`)}
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 10px', borderRadius: 8, border: '1px solid var(--border-color)', background: 'var(--bg-card)', color: 'var(--text-primary)', cursor: 'pointer', fontSize: '0.8rem', fontWeight: 600 }}>
+                  <FiDownload size={14} /> Excel
+                </button>
+              )}
+            </div>
+            {data.cancelled.length === 0 ? (
+              <div style={{ padding: '12px 16px', fontSize: '0.85rem', color: '#16a34a', fontWeight: 600 }}>Every bill sent before the full push was sent again — nothing cancelled.</div>
+            ) : (
+              <div style={{ maxHeight: 420, overflow: 'auto' }}>
+                <table className="data-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
+                  <thead style={{ position: 'sticky', top: 0, background: 'var(--bg-card)', zIndex: 1 }}><tr>
+                    <th style={th}>Bill No</th><th style={th}>Date</th><th style={th}>Type</th><th style={th}>Customer</th><th style={th}>City</th><th style={th}>Salesperson</th>
+                    <th style={{ ...th, textAlign: 'right' }}>Excl. Tax</th><th style={{ ...th, textAlign: 'right' }}>Incl. Tax</th><th style={th}>Last received</th><th style={th}>Status</th>
+                  </tr></thead>
+                  <tbody>
+                    {data.cancelled.map((c) => (
+                      <tr key={c.invoiceNo}>
+                        <td style={{ ...td, whiteSpace: 'nowrap', fontWeight: 600 }}>{c.invoiceNo}</td><td style={{ ...td, whiteSpace: 'nowrap' }}>{dmy(c.date)}</td>
+                        <td style={td}>{c.type}</td><td style={td}>{c.customer}</td><td style={td}>{c.city}</td><td style={td}>{c.salesperson}</td>
+                        <td style={tdr}>{inr(c.excl)}</td><td style={tdr}>{inr(c.incl)}</td><td style={{ ...td, whiteSpace: 'nowrap' }}>{dmy(c.lastReceived)}</td><td style={td}><Badge s={c.status} /></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
 
           {/* Skipped docs */}
           {data.skipped.length > 0 && (
