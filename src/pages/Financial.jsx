@@ -123,7 +123,7 @@ const Financial = () => {
   const buildExportRows = (rows) => rows.map(inv => ({
     'Date': new Date(inv.date).toLocaleDateString('en-IN'),
     'Invoice No': inv.invoiceNo,
-    'CR/DR': inv.crDr || '',
+    'CR/DR': inv.noteType ? `${inv.crDr} Note` : (inv.crDr || ''),
     'Customer': inv.customerName || '',
     'City': inv.city || '',
     'State': inv.state || '',
@@ -636,7 +636,7 @@ const Financial = () => {
                           padding: '2px 8px', borderRadius: '10px', fontSize: '0.75rem', fontWeight: 600,
                           background: /cr/i.test(inv.crDr) ? 'var(--success-bg)' : 'var(--danger-bg)',
                           color: /cr/i.test(inv.crDr) ? 'var(--success)' : 'var(--danger)'
-                        }}>{inv.crDr}</span>
+                        }}>{inv.noteType ? `${inv.crDr} Note` : inv.crDr}</span>
                       )}
                     </td>
                     <td style={{ maxWidth: '160px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{inv.customerName}</td>

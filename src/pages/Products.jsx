@@ -83,7 +83,7 @@ const Products = () => {
         getTopProducts({ ...filters, limit: 15, sortBy, sortOrder }),
         getTopProducts({ ...filters, limit: 'all', sortBy, sortOrder }),
         getCategoryBreakdown({ ...filters, sortBy }),
-        getColourAnalysis({ ...filters, limit: 15, sortBy }),
+        getColourAnalysis({ ...filters, limit: 'all', sortBy }), // every colour — the chart scrolls
         getSizeAnalysis({ ...filters, sortBy }),
         getZoneAnalysis(filters),
         getGradeBreakdown(filters),
@@ -259,11 +259,19 @@ const Products = () => {
     }]
   };
 
+  // Colour chart: ALL colours are fetched (so the % is a share of every colour sold), but only those
+  // with at least 0.5 % of the total are drawn (client request 2026-12-22) — the long tail of ~700
+  // tiny colours made an unreadable chart. Rows scroll inside the card when they outgrow it.
+  const colourVal = d => (metric === 'revenue' ? d.totalAmount : d.totalQty) || 0;
+  const colourTotal = (data.colours || []).reduce((s, d) => s + colourVal(d), 0);
+  const shownColours = (data.colours || []).filter(d => colourTotal > 0 && colourVal(d) / colourTotal >= 0.005);
+  const colourChartHeight = Math.max(shownColours.length * 34, 260);
+
   const coloursChartData = {
-    labels: data.colours?.map(d => d._id) || [],
+    labels: shownColours.map(d => d._id),
     datasets: [{
       label: metricLabel,
-      data: data.colours?.map(d => metric === 'revenue' ? d.totalAmount : d.totalQty) || [],
+      data: shownColours.map(colourVal),
       backgroundColor: ACCENTS.colour,
       borderRadius: 4
     }]
@@ -678,10 +686,14 @@ const Products = () => {
           <div style={{ gridColumn: drillColour ? '1 / -1' : 'auto', display: 'grid', gridTemplateColumns: drillColour ? 'repeat(auto-fit, minmax(320px, 1fr))' : '1fr', gap: '20px' }}>
             <ChartCard
               title={`Colour Breakdown${titleTag}`}
-              aiContext={data.colours}
+              aiContext={shownColours}
               aiType="Colour Breakdown"
-              extra={<span style={{ fontSize: '0.7rem', color: 'var(--text-secondary)' }}>Click a bar to drill in</span>}
+              extra={<span style={{ fontSize: '0.7rem', color: 'var(--text-secondary)' }}>Colours with percentages less than 0.5% are left out · Click a bar to drill in</span>}
             >
+              {/* ALL colours (was top 15, changed 2026-12-22): the card keeps its size and the bars
+                  scroll vertically inside it, one fixed-height row per colour. */}
+              <div style={{ position: 'absolute', inset: 0, overflowY: 'auto' }}>
+              <div style={{ position: 'relative', height: `${colourChartHeight}px` }}>
               <Bar
                 data={coloursChartData}
                 options={{
@@ -689,16 +701,18 @@ const Products = () => {
                   indexAxis: 'y',
                   onClick: (_evt, elements) => {
                     if (elements && elements.length > 0) {
-                      handleColourDrill(data.colours[elements[0].index]?._id);
+                      handleColourDrill(shownColours[elements[0].index]?._id);
                     }
                   },
                   onHover: (evt, elements) => {
                     evt.native.target.style.cursor = elements && elements.length ? 'pointer' : 'default';
                   },
-                  plugins: { legend: { display: false }, tooltip: metricTooltip },
-                  scales: { x: { ticks: { callback: v => axisFmt(v) } } }
+                  plugins: { legend: { display: false }, tooltip: metricTooltip, percentBar: { total: colourTotal } },
+                  scales: { x: { ticks: { callback: v => axisFmt(v) } }, y: { ticks: { autoSkip: false } } }
                 }}
               />
+              </div>
+              </div>
             </ChartCard>
 
             {drillColour && (

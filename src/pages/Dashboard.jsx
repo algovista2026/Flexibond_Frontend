@@ -39,6 +39,22 @@ import { th } from '../utils/thHeader';
 import { KPISkeleton, ChartSkeleton, TableSkeleton } from '../components/Skeleton';
 import { isGlobalAdmin } from '../utils/roles';
 
+// Credit/debit notes from Kuber (XCG/XDG…) are netted INTO the revenue totals since 2026-12-22.
+// This line says how much of the headline they account for, so the figure stays explainable.
+function NotesLine({ summary, field, fmt }) {
+  const n = (summary.creditNotes || 0) + (summary.debitNotes || 0);
+  if (!n) return null;
+  const v = summary[field] || 0;
+  const parts = [];
+  if (summary.creditNotes) parts.push(`${summary.creditNotes} credit`);
+  if (summary.debitNotes) parts.push(`${summary.debitNotes} debit`);
+  return (
+    <div className="kpi-sub" style={{ fontSize: '0.66rem' }} title="Kuber credit/debit notes, already included in this total">
+      Net of notes: <span style={{ color: v < 0 ? 'var(--danger)' : undefined }}>{fmt(v)}</span> ({parts.join(' · ')})
+    </div>
+  );
+}
+
 const Dashboard = () => {
   const location = useLocation();
   const user = JSON.parse(sessionStorage.getItem('flexibond_user') || '{}');
@@ -646,6 +662,7 @@ const Dashboard = () => {
             {/* Product value only — freight/discount live on the next card, so they compose as
                 (Excl. + Freight − Discount) × 1.18 = Incl. */}
             <div className="kpi-sub">Assessable value</div>
+            <NotesLine summary={data.summary} field="notesExcl" fmt={formatCurrency} />
           </div>
           {/* "Oth Amt" on the Kuber sales register — freight charges less discounts, both applied
               to the assessable value BEFORE tax. ONE 2×1 card with three sections (Net · Discount ·
@@ -691,6 +708,7 @@ const Dashboard = () => {
             <div className="kpi-label">Total Revenue (Incl. Taxes)</div>
             <div className="kpi-value kpi-value-lg">{formatCurrency(data.summary.totalRevenue)}</div>
             <div className="kpi-sub">Final bill amount</div>
+            <NotesLine summary={data.summary} field="notesIncl" fmt={formatCurrency} />
           </div>
           <div className="kpi-card">
             <div className="kpi-label">Quantity Sold</div>

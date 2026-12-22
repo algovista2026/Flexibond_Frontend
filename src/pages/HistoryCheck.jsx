@@ -244,7 +244,7 @@ export default function HistoryCheck() {
                   {shown.map((b) => (
                     <tr key={b.invoiceNo}>
                       <td style={{ ...td, whiteSpace: 'nowrap', fontWeight: 600 }}>{b.invoiceNo}</td><td style={{ ...td, whiteSpace: 'nowrap' }}>{dmy(b.date)}</td>
-                      <td style={{ ...td, color: b.type === 'Return' ? '#dc2626' : undefined }}>{b.type}</td>
+                      <td style={{ ...td, color: b.type === 'Return' || b.type === 'Credit note' ? '#dc2626' : undefined }}>{b.type}</td>
                       <td style={td}>{b.customer}</td><td style={td}>{b.city}</td><td style={td}>{b.salesperson}</td>
                       <td style={tdr}>{inr(b.excl)}</td><td style={tdr}>{inr(b.incl)}</td><td style={td}><Badge s={b.status} /></td>
                     </tr>
