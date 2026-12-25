@@ -4,6 +4,8 @@
 // localStorage + seeding each page's initial filter state from it is enough to carry the whole
 // filter set across sections. Page-specific extras (product / dimensions / city / format) are
 // intentionally NOT universal — they stay local to the page that owns them.
+import { DEPOTS_ARCHIVED, isDepotBranch } from './branchConfig';
+
 const KEY = 'flexibond_global_filters';
 
 // The filter fields shared by every FilterBar page. Kept in sync with the FilterBar dropdowns.
@@ -15,7 +17,10 @@ export const UNIVERSAL_KEYS = [
 export const getGlobalFilters = () => {
   try {
     const v = JSON.parse(localStorage.getItem(KEY));
-    return v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+    if (!v || typeof v !== 'object' || Array.isArray(v)) return {};
+    // A DD branch picked before the archive must not linger as a chip that matches nothing.
+    if (DEPOTS_ARCHIVED && Array.isArray(v.branch)) v.branch = v.branch.filter((b) => !isDepotBranch(b));
+    return v;
   } catch {
     return {};
   }

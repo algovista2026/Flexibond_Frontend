@@ -6,7 +6,12 @@
 // (routes/ingest.js `BRANCH_COMPANY`), e.g. "uflp-ahmedabad" — the ingestion pipeline stamps the
 // branch from that key, so the Branch Analytics strip only binds to real data when these match.
 // `label` is display-only.
-export const BRANCH_GROUPS = [
+// ⏸ ARCHIVE SWITCH (2026-12-25, client request): hides the five DD companies from every login, the
+// super admin included. Keep equal to DEPOTS_ARCHIVED in the backend's config/depotBranches.js (which
+// is what actually withholds the data). Set both to false and deploy to bring them back as they were.
+export const DEPOTS_ARCHIVED = true;
+
+const ALL_BRANCH_GROUPS = [
   {
     company: 'UFPL',
     label: 'UFPL',
@@ -53,6 +58,13 @@ export const BRANCH_GROUPS = [
   },
 ];
 
+export const DEPOT_BRANCH_VALUES = ['dd-hyd', 'dd-blr', 'dd-ngr', 'dd-srt', 'dd-chg'];
+export const isDepotBranch = (value) => DEPOT_BRANCH_VALUES.includes(String(value || '').toLowerCase());
+
+export const BRANCH_GROUPS = DEPOTS_ARCHIVED
+  ? ALL_BRANCH_GROUPS.map((g) => ({ ...g, branches: g.branches.filter((b) => !isDepotBranch(b.value)) }))
+  : ALL_BRANCH_GROUPS;
+
 // Flat list of every branch { value, label, company }.
 export const ALL_BRANCHES = BRANCH_GROUPS.flatMap((g) =>
   g.branches.map((b) => ({ ...b, company: g.company }))
@@ -65,9 +77,7 @@ export const ALL_BRANCHES = BRANCH_GROUPS.flatMap((g) =>
 // agree: the Branch strip and the Upload selector drop them via `roles.hidesDepots`, and the Branch
 // dropdown unions them back in for a super admin (FilterBar `branchOptions`).
 // ⚠️ Which branches you may LIST depends on your TIER, never on the DD toggle — see FilterBar.
-// ⚠️ Keep in sync with the backend's `config/depotBranches.js`.
-export const DEPOT_BRANCH_VALUES = ['dd-hyd', 'dd-blr', 'dd-ngr', 'dd-srt', 'dd-chg'];
-export const isDepotBranch = (value) => DEPOT_BRANCH_VALUES.includes(String(value || '').toLowerCase());
+// ⚠️ Keep in sync with the backend's `config/depotBranches.js`. (DEPOT_BRANCH_VALUES is declared above.)
 
 export const branchLabel = (value) => {
   const found = ALL_BRANCHES.find((b) => b.value === value);

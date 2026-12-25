@@ -16,6 +16,8 @@
 // two tiers, and it is enforced server-side regardless (middleware/depot.js + middleware/dd.js);
 // these helpers are the UI half only, never the access control.
 // ────────────────────────────────────────────────────────────────────────────
+import { DEPOTS_ARCHIVED } from './branchConfig';
+
 const roleOf = (user) => (user && user.role) || '';
 
 export const isSuperAdmin = (user) => roleOf(user) === 'admin';
@@ -29,7 +31,8 @@ export const isAnyAdmin = (user) => isGlobalAdmin(user) || isCompanyAdmin(user);
 // restricted to the super admin. Used to drop them from lists the client builds itself (the Branch
 // strip, the Upload selector); data-driven lists are already stripped server-side.
 // ⚠️ NOT about the `DISTRIBUTOR` salesperson — that is level-1 revenue, ordinary for every tier.
-export const hidesDepots = (user) => !isSuperAdmin(user);
+// ⏸ While DEPOTS_ARCHIVED (branchConfig.js) is on, this is true for the super admin too.
+export const hidesDepots = (user) => DEPOTS_ARCHIVED || !isSuperAdmin(user);
 
 // Accounting module (2026-10-01) — a named-login allowlist, not a tier (mainboard / flexibond /
 // rajesh). The flag is computed server-side (config/accounting.js) and shipped on login + /auth/me;

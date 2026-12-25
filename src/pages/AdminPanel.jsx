@@ -12,6 +12,7 @@ import {
   FiTarget, FiBriefcase, FiMapPin, FiSearch, FiMessageSquare, FiThumbsUp, FiThumbsDown, FiSend
 } from 'react-icons/fi';
 import { toast } from 'react-toastify';
+import { DEPOTS_ARCHIVED } from '../utils/branchConfig';
 import NotificationPanel from '../components/NotificationPanel';
 import {
   isSuperAdmin as roleIsSuperAdmin, isSubAdmin as roleIsSubAdmin,
@@ -602,7 +603,7 @@ const AdminPanel = () => {
                       SUPER admin — a sub admin must not be able to escalate past its own tier
                       (backend enforces this in routes/auth.js). */}
                   {isSuperAdmin && <option value="admin">Super Administrator (Flexibond, everything)</option>}
-                  {isGlobal && <option value="subadmin">Sub Administrator (everything except the DD depot branches)</option>}
+                  {isGlobal && <option value="subadmin">{DEPOTS_ARCHIVED ? 'Sub Administrator (everything except super admin accounts)' : 'Sub Administrator (everything except the DD depot branches)'}</option>}
                   {isGlobal && <option value="companyadmin">Company Admin (master control, one company)</option>}
                   <option value="company">Company (one company only)</option>
                   <option value="zonal">Zonal Head (selected salespeople)</option>

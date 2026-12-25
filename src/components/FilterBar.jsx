@@ -2,6 +2,7 @@ import React, { useRef, useState, useMemo } from 'react';
 import { FiInfo, FiX, FiCalendar } from 'react-icons/fi';
 import MultiSelect from './MultiSelect';
 import { branchDisplay, DEPOT_BRANCH_VALUES, isDepotBranch } from '../utils/branchConfig';
+import { hidesDepots } from '../utils/roles';
 import { setDdMode, canSeeDd, effectiveDdMode } from '../utils/ddMode';
 
 // A date field that keeps a text placeholder when empty, but has an explicit calendar
@@ -133,13 +134,14 @@ const FilterBar = ({ filters, options, onFilterChange, hideSalesperson = false, 
   // ⚠️ Also guards against a stale localStorage union: filterOptionsCache remembers every option
   // ever seen per browser, so without this a scoped login on a shared machine could inherit depot
   // values a super admin's session cached earlier.
+  const noDepots = hidesDepots(me); // every tier while the DD companies are archived
   const branchOptions = useMemo(() => {
     const raw = options?.branches || [];
     const valueOf = (o) => String(typeof o === 'string' ? o : (o?.value ?? o?.label ?? '')).toLowerCase();
-    if (!showDd) return raw.filter((o) => !isDepotBranch(valueOf(o)));
+    if (noDepots) return raw.filter((o) => !isDepotBranch(valueOf(o)));
     const present = new Set(raw.map(valueOf));
     return [...raw, ...DEPOT_BRANCH_VALUES.filter((v) => !present.has(v))];
-  }, [options?.branches, showDd]);
+  }, [options?.branches, noDepots]);
 
   const setDd = (mode) => {
     setDdModeState(mode);
@@ -364,7 +366,7 @@ const FilterBar = ({ filters, options, onFilterChange, hideSalesperson = false, 
             only; every other tier never sees it and the server ignores the mode for them. */}
         {showDd && (
           <div
-            title="DD depot view — the five DD depot branches (HYD · BLR · NGR · SRT · CHG) carry the distributor's onward sales to end clients. Include them alongside everything, show only them, or leave them out. Excluded by default so the headline doesn't count the same goods twice. Super admins only — no other tier can see this data. The DISTRIBUTOR salesman itself is ordinary revenue and is in the Salesperson dropdown."
+            title="DISTRIBUTOR salesperson view: include their sales alongside everything, show only them, or leave them out (default)."
             style={{ display: 'inline-flex', border: '1px solid var(--border-color)', borderRadius: '8px', overflow: 'hidden' }}
           >
             {[['with', 'With DD'], ['only', 'Only DD'], ['exclude', 'No DD']].map(([m, label], i) => (
