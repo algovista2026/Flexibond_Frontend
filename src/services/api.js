@@ -302,6 +302,7 @@ export const billCancelLookup = (invoiceNo) => api.get(`bill-cancellation/invoic
 export const billCancelApply = (invoiceNo, branch, reason) => api.post('bill-cancellation', { invoiceNo, branch, reason });
 export const billCancelHistory = (params) => api.get('bill-cancellation/history', { params });
 export const billCancelUndo = (id) => api.delete(`bill-cancellation/${id}`);
+export const getCancelledBills = () => api.get('cancelled-bills'); // read-only list (2026-12-25)
 
 // Accounting (DEMO skeleton, 2026-10-01) — mainboard / flexibond / rajesh only (server-enforced).
 export const getAccountingOutstandings = (params) => api.get('accounting/outstandings', { params });

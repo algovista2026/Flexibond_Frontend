@@ -1,6 +1,6 @@
 import React from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
-import { FiHome, FiUploadCloud, FiUsers, FiLogOut, FiBox, FiBarChart2, FiDollarSign, FiGitBranch, FiMap, FiMapPin, FiLayers, FiBriefcase, FiDatabase, FiUserCheck, FiBookOpen, FiBook, FiZap, FiCheckSquare, FiXCircle } from 'react-icons/fi';
+import { FiHome, FiUploadCloud, FiUsers, FiLogOut, FiBox, FiBarChart2, FiDollarSign, FiGitBranch, FiMap, FiMapPin, FiLayers, FiBriefcase, FiDatabase, FiUserCheck, FiBookOpen, FiBook, FiZap, FiCheckSquare, FiXCircle, FiList } from 'react-icons/fi';
 import { MANUAL_UPLOAD_ENABLED } from '../config';
 import NotificationPanel from './NotificationPanel';
 import { clearGlobalFilters } from '../utils/globalFilters';
@@ -163,6 +163,11 @@ const Sidebar = ({ isOpen, onClose, user: propUser }) => {
             <NavLink to="/bill-cancellation" onClick={onClose} className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
               <FiXCircle className="nav-icon" />
               <span>Bill Cancellation</span>
+            </NavLink>
+            {/* Cancelled Bills (2026-12-25) — read-only list of every cancelled bill and why. */}
+            <NavLink to="/cancelled-bills" onClick={onClose} className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
+              <FiList className="nav-icon" />
+              <span>Cancelled Bills</span>
             </NavLink>
           </>
         )}
